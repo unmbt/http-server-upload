@@ -21,8 +21,6 @@ jobs:
         include:
           - os: ubuntu-latest
             artifact_name: http-server-upload-linux-amd64
-          - os: macos-latest
-            artifact_name: http-server-upload-macos-arm64
           - os: windows-latest
             artifact_name: http-server-upload-windows-amd64.exe
 
@@ -74,6 +72,63 @@ jobs:
           name: ${{ matrix.artifact_name }}
           path: ${{ matrix.artifact_name }}
           retention-days: 7
+
+  build-macos:
+    name: Build on macos-latest
+    runs-on: macos-latest
+    continue-on-error: true
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Setup MoonBit
+        uses: hustcer/setup-moonbit@v1
+        with:
+          version: '1.0.0-rc3+59b6157b9'
+          core-version: '1.0.0-rc3+59b6157b9'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Update Registry & Dependencies
+        run: moon update
+
+      - name: Check (Native & Wasm)
+        run: |
+          moon check --target native --warn-list +73 --deny-warn
+          moon check --target wasm --warn-list +73 --deny-warn
+
+      - name: Test (Native & Wasm)
+        run: |
+          moon test --target native
+          moon test --target wasm
+
+      - name: Build Release (Native & Wasm)
+        run: |
+          moon build --target native --release
+          moon build --target wasm --release
+
+      - name: Prepare Artifact
+        shell: bash
+        run: |
+          binary="_build/native/release/build/cmd/http-server-upload/http-server-upload"
+          test -f "$binary"
+          cp "$binary" "http-server-upload-macos-arm64"
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: http-server-upload-macos-arm64
+          path: http-server-upload-macos-arm64
+          retention-days: 7
+
+      - name: Attach macOS Binary to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v3
+        with:
+          files: http-server-upload-macos-arm64
+          generate_release_notes: true
 
   publish:
     name: Publish to mooncakes.io
