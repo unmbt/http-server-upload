@@ -1,0 +1,31 @@
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+  "moonbitlang/regexp",
+  "unmbt/cac",
+}
+
+supported_targets = "native+wasm"
+
+rule(
+  name: "gen_version",
+  command: "moon run scripts/gen_version.mbtx $input $output",
+)
+
+dev_build(
+  rule: "gen_version",
+  input: "moon.mod",
+  output: "generated_version.mbt",
+)
+
+options(
+  "native-stub": [ "netif_stub.c" ],
+  targets: { "netif_native.mbt": [ "native" ], "netif_wasm.mbt": [ "wasm" ] },
+)

@@ -1,0 +1,111 @@
+// Generated file, DON'T EDIT IT
+package "unmbt/http-server-upload"
+
+import {
+  "moonbitlang/core/async/io",
+  "moonbitlang/core/debug",
+  "moonbitlang/regexp",
+}
+
+// Values
+pub const DEFAULT_MAX_FILE_SIZE_MB : Int32 = 200
+
+pub const DEFAULT_PATH_REGEXP : String = "^[a-zA-Z0-9/_-]*$"
+
+pub const DEFAULT_PORT : Int32 = 8080
+
+pub async fn cleanup_temp_files(Array[UploadedTempFile]) -> Unit nocancel
+
+pub fn extract_boundary(String) -> String raise MultipartError
+
+pub fn format_utc_timestamp_ms(UInt64) -> String
+
+pub fn help_text() -> String
+
+pub fn is_subpath_of(String, String, allow_equal~ : Bool) -> Bool
+
+pub fn join_normalized(String, String) -> String
+
+pub fn list_network_urls(Int32) -> Array[String]
+
+pub fn normalize_regexp_pattern(String) -> String
+
+pub fn normalize_slashes(String) -> String
+
+pub fn parse_config(Array[String], Map[String, String], String) -> ParseOutcome raise ConfigError
+
+pub async fn parse_multipart_stream(&@io.BinaryReader, String, String, Int64) -> ParsedForm
+
+pub fn render_default_index_html(Int64, Bool) -> String
+
+pub fn resolve_lexical_path(String, String) -> String
+
+pub async fn run_server(ServerConfig) -> Unit
+
+pub fn sanitize_filename(String) -> String?
+
+pub fn utc_now_string() -> String
+
+pub fn validate_subpath_regexp(@regexp.Regexp, String) -> Bool
+
+// Errors
+#derive(Eq)
+pub(all) suberror ConfigError {
+  InvalidPort(String)
+  InvalidPathRegexp(String)
+  CliError(String)
+}
+pub impl Show for ConfigError
+
+#derive(Eq)
+pub(all) suberror MultipartError {
+  InvalidContentType(String)
+  MissingBoundary
+  HeaderTooLarge
+  MalformedHeader(String)
+  MaxFileSizeExceeded(Int64)
+  UnexpectedEof
+}
+pub impl Show for MultipartError
+
+// Types and methods
+pub(all) enum ParseOutcome {
+  Help(String)
+  Version(String)
+  Run(ServerConfig)
+}
+
+pub(all) struct ParsedForm {
+  fields : Map[String, Array[String]]
+  files : Map[String, Array[UploadedTempFile]]
+  all_temp_files : Array[UploadedTempFile]
+}
+pub fn ParsedForm::files_for(Self, String) -> Array[UploadedTempFile]
+pub fn ParsedForm::first_field(Self, String) -> String?
+pub fn ParsedForm::has_field(Self, String) -> Bool
+
+pub(all) struct ServerConfig {
+  port : Int32
+  disable_auto_port : Bool
+  upload_dir : String
+  upload_tmp_dir : String
+  token : String?
+  path_regexp_raw : String
+  path_regexp : @regexp.Regexp
+  max_file_size : Int64
+  enable_folder_creation : Bool
+  index_file : String?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct UploadedTempFile {
+  field_name : String
+  original_filename : String
+  content_type : String
+  temp_filepath : String
+  size : Int64
+}
+
+// Type aliases
+
+// Traits

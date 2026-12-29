@@ -1,0 +1,9 @@
+import {
+  "unmbt/http-server-upload" @app,
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/env",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native+wasm"
